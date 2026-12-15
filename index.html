@@ -47,22 +47,30 @@ function loadFrame(url) {
   try { frame.contentWindow.location.replace(url); } catch (err) { frame.src = url; }
 }
 
+// 휴대폰: 글자를 입력하는 동안과 페이지를 바꿀 때 확대를 1배로 되돌립니다. (화면이 확대된 채 한쪽으로 쏠리는 것 방지)
+// 평소에는 막지 않으므로 두 손가락 확대는 그대로 됩니다.
+const viewport = document.querySelector('meta[name=viewport]');
+function lockZoom(on) { viewport.content = 'width=device-width, initial-scale=1' + (on ? ', maximum-scale=1' : ''); }
+function resetZoom() { lockZoom(true); setTimeout(function () { lockZoom(false); }, 300); }
+
 frame.src = portalUrlFrom(location.search);
 
 // 포털 안에서 메뉴를 누르면(embednav가 알려줌) 이 화면 안에서 페이지를 바꿉니다.
 window.addEventListener('message', function (e) {
   const fromGoogle = /\.googleusercontent\.com$/.test(new URL(e.origin).hostname) || e.origin === 'https://script.google.com';
+  if (fromGoogle && e.data && e.data.type === 'kcc-zoom') { lockZoom(e.data.lock === true); return; }
   if (!fromGoogle || !e.data || e.data.type !== 'kcc-nav' || typeof e.data.url !== 'string') return;
   let next;
   try { next = new URL(e.data.url); } catch (err) { return; }
   if (next.origin + next.pathname !== new URL(EXEC_URL).origin + new URL(EXEC_URL).pathname) return; // 이 포털 주소만 허용
   next.searchParams.set('embed', '1');
+  resetZoom();
   loadFrame(next.toString());
   history.pushState({}, '', searchFrom(next.toString()));
 });
 
 // 브라우저 뒤로가기/앞으로가기
-window.addEventListener('popstate', function () { loadFrame(portalUrlFrom(location.search)); });
+window.addEventListener('popstate', function () { resetZoom(); loadFrame(portalUrlFrom(location.search)); });
 </script>
 </body>
 </html>
