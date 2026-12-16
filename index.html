@@ -25,6 +25,15 @@
   #installGo:hover { background: #24498f; }
   #installNo { padding: 10px; background: none; color: #5b6474; }
   #installNo:hover { background: #eef1f6; }
+  /* 휴대폰: 글 아래에 버튼 */
+  @media (max-width: 520px) {
+    #install { flex-wrap: wrap; width: calc(100% - 24px); padding: 14px; word-break: keep-all; }
+    #install > div { flex: 1; min-width: 0; }
+    #install img { order: -1; }
+    #install > div { flex-basis: calc(100% - 60px); }
+    #installGo { flex: 1; padding: 12px; }
+    #installNo { padding: 12px 16px; background: #eef1f6; }
+  }
 </style>
 </head>
 <body>
@@ -92,6 +101,15 @@ window.addEventListener('popstate', function () { loadFrame(portalUrlFrom(locati
   const box = document.getElementById('install'), go = document.getElementById('installGo'), KEY = 'kcc_install_hide';
   const isApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   function hidden() { try { return Date.now() < Number(localStorage.getItem(KEY) || 0); } catch (err) { return false; } }
+  // 카카오톡 안의 브라우저는 앱 설치를 지원하지 않음 → 휴대폰의 기본 브라우저(크롬·사파리)로 넘겨줌
+  if (/KAKAOTALK/i.test(navigator.userAgent)) {
+    document.getElementById('installText').textContent = '카카오톡에서는 설치할 수 없어요. 브라우저로 열어 주세요.';
+    go.textContent = '브라우저로 열기';
+    go.addEventListener('click', function () { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); });
+    document.getElementById('installNo').addEventListener('click', function () { box.hidden = true; });   // 카톡에서는 다음에 열 때 다시 보여줌
+    box.hidden = false;
+    return;
+  }
   let prompt = null;
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
