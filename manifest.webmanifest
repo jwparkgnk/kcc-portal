@@ -1,0 +1,17 @@
+{
+  "id": "/kcc-portal/",
+  "name": "KCC 스토어포털",
+  "short_name": "KCC 포털",
+  "description": "KCC 매장 직원용 포털",
+  "lang": "ko",
+  "start_url": "/kcc-portal/",
+  "scope": "/kcc-portal/",
+  "display": "standalone",
+  "background_color": "#f5f6f8",
+  "theme_color": "#0c2453",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
